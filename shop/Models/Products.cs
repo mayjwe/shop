@@ -33,5 +33,22 @@ namespace shop.Models
         public virtual Categories Categories { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<OrderItems> OrderItems { get; set; }
+
+
+        public string ImgPath
+        {
+            get
+            {
+                if (this.ImageUrl != null)
+                {
+                    var path = $"pack://application:,,,/Resources/{this.ImageUrl.Trim()}";
+                    return path;
+                }
+                else
+                {
+                    return null;
+                }
+            }
+        }
     }
 }

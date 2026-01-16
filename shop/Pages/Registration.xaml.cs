@@ -39,35 +39,49 @@ namespace shop.Pages
                 return;
             }
 
-            var db = products_shopEntities.GetContext();
-
-            if (db.Users.Any(u => u.Username == login))
+            try
             {
-                MessageBox.Show("Логин занят!");
-                return;
+                using (var db = new products_shopEntities())
+                {
+                    if (db.Users.Any(u => u.Username == login))
+                    {
+                        MessageBox.Show("Логин занят!");
+                        return;
+                    }
+
+                    if (db.Users.Any(u => u.Email == email))
+                    {
+                        MessageBox.Show("Email уже используется!");
+                        return;
+                    }
+
+                    string hashPassword = Hash.HashPassword(password);
+
+                    var newUser = new Users
+                    {
+                        Username = login,
+                        Email = email,
+                        PasswordHash = hashPassword,
+                        RegistrationDate = DateTime.Now
+                    };
+
+                    db.Users.Add(newUser);
+                    db.SaveChanges();
+
+                    MessageBox.Show("Успешная регистрация!");
+
+                    var mainWindow = Application.Current.MainWindow as MainWindow;
+                    if (mainWindow != null)
+                    {
+                        mainWindow.MainFrame.GoBack();
+                    }
+                }
             }
-
-            if (db.Users.Any(u => u.Email == email))
+            catch (Exception ex)
             {
-                MessageBox.Show("Email уже используется!");
-                return;
+                MessageBox.Show($"Ошибка регистрации: {ex.Message}", "Ошибка",
+                    MessageBoxButton.OK, MessageBoxImage.Error);
             }
-
-            string hashPassword = Hash.HashPassword(password);
-
-            var newUser = new Users
-            {
-                Username = login,
-                Email = email,
-                PasswordHash = hashPassword,
-                RegistrationDate = System.DateTime.Now
-            };
-
-            db.Users.Add(newUser);
-            db.SaveChanges();
-
-            MessageBox.Show("Успешная регистрация!");
-            NavigationService.GoBack();
         }
     }
 }

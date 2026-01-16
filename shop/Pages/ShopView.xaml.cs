@@ -31,6 +31,11 @@ namespace shop.Pages
         {
             InitializeComponent();
             Loaded += Page_Loaded;
+
+            if (!Application.Current.Properties.Contains("GuestCart"))
+            {
+                Application.Current.Properties["GuestCart"] = new Dictionary<int, int>();
+            }
         }
 
         private void Page_Loaded(object sender, RoutedEventArgs e)
@@ -42,9 +47,7 @@ namespace shop.Pages
         {
             try
             {
-                //loadingOverlay.Visibility = Visibility.Visible;
-
-                using (var context = products_shopEntities.GetContext())
+                using (var context = new products_shopEntities())
                 {
                     _allProducts = context.Products.Include("Categories").ToList();
                     _categories = context.Categories.ToList();
@@ -54,17 +57,13 @@ namespace shop.Pages
 
                     cbCategories.ItemsSource = _categories;
                     cbCategories.SelectedIndex = 0;
-
+                    cbSort.SelectedIndex = 0;
                     ApplyFiltersAndSort();
                 }
             }
             catch (Exception ex)
             {
                 MessageBox.Show($"Ошибка загрузки товаров: {ex.Message}", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
-            }
-            finally
-            {
-                //loadingOverlay.Visibility = Visibility.Collapsed;
             }
         }
 
@@ -115,21 +114,18 @@ namespace shop.Pages
             {
                 try
                 {
-                    var currentUser = Application.Current.Properties["CurrentUser"] as Users;
+                    var currentUserId = Application.Current.Properties.Contains("CurrentUserId")
+                        ? (int?)Application.Current.Properties["CurrentUserId"]
+                        : null;
 
-                    using (var context = products_shopEntities.GetContext())
+                    bool success = false;
+
+                    if (currentUserId.HasValue)
                     {
-                        var product = context.Products.FirstOrDefault(p => p.Id == productId);
-
-                        if (product == null)
+                        using (var context = new products_shopEntities())
                         {
-                            MessageBox.Show("Товар не найден", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
-                            return;
-                        }
-
-                        if (currentUser != null)
-                        {
-                            var existingCartItem = context.Carts.FirstOrDefault(c => c.UserId == currentUser.Id && c.ProductId == productId);
+                            var existingCartItem = context.Carts
+                                .FirstOrDefault(c => c.UserId == currentUserId.Value && c.ProductId == productId);
 
                             if (existingCartItem != null)
                             {
@@ -139,7 +135,7 @@ namespace shop.Pages
                             {
                                 var newCartItem = new Carts
                                 {
-                                    UserId = currentUser.Id,
+                                    UserId = currentUserId.Value,
                                     ProductId = productId,
                                     Quantity = 1
                                 };
@@ -147,25 +143,37 @@ namespace shop.Pages
                             }
 
                             context.SaveChanges();
+                            success = true;
+                        }
+                    }
+                    else
+                    {
+                        var guestCart = Application.Current.Properties["GuestCart"] as Dictionary<int, int>;
+
+                        if (guestCart.ContainsKey(productId))
+                        {
+                            guestCart[productId] += 1;
                         }
                         else
                         {
-                            if (!Application.Current.Properties.Contains("GuestCart"))
-                            {
-                                Application.Current.Properties["GuestCart"] = new Dictionary<int, int>();
-                            }
-
-                            var guestCart = Application.Current.Properties["GuestCart"] as Dictionary<int, int>;
-
-                            if (guestCart.ContainsKey(productId))
-                            {
-                                guestCart[productId] += 1;
-                            }
-                            else
-                            {
-                                guestCart[productId] = 1;
-                            }
+                            guestCart[productId] = 1;
                         }
+                        success = true;
+                    }
+
+                    if (success)
+                    {
+                        button.Content = "Добавлено";
+                        button.Background = new SolidColorBrush(Color.FromArgb(255, 76, 175, 80));
+
+                        Task.Delay(1500).ContinueWith(_ =>
+                        {
+                            Dispatcher.Invoke(() =>
+                            {
+                                button.Content = "Добавить в корзину";
+                                button.Background = new SolidColorBrush(Color.FromArgb(255, 238, 130, 238));
+                            });
+                        });
                     }
                 }
                 catch (Exception ex)
@@ -183,5 +191,6 @@ namespace shop.Pages
         {
             LoadProducts();
         }
+
     }
 }

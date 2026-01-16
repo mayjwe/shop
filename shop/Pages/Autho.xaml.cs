@@ -41,9 +41,26 @@ namespace shop.Pages
 
         private void btnEnterGuest_Click(object sender, RoutedEventArgs e)
         {
-            var mainWindow = Application.Current.MainWindow as MainWindow;
-            mainWindow?.SetUserInfo("Гость");
-            NavigationService.Navigate(new ShopView());
+            try
+            {
+                // Очищаем пользователя
+                Application.Current.Properties.Remove("CurrentUserId");
+                Application.Current.Properties.Remove("CurrentUserName");
+                Application.Current.Properties.Remove("CurrentUser");
+
+                var mainWindow = Application.Current.MainWindow as MainWindow;
+                if (mainWindow != null)
+                {
+                    mainWindow.SetUserInfo("Гость");
+                    mainWindow.UpdateAuthStatus();
+                    mainWindow.MainFrame.Navigate(new ShopView());
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Ошибка: {ex.Message}", "Ошибка",
+                    MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
 
         private void btnEnter_Click(object sender, RoutedEventArgs e)
@@ -52,29 +69,57 @@ namespace shop.Pages
             string password = tbPassword.Password.Trim();
             string hashPassword = Hash.HashPassword(password);
 
-            var user = products_shopEntities.GetContext().Users
-                .FirstOrDefault(p => p.Username == login && p.PasswordHash == hashPassword);
+            Users user = null;
 
-            if (user != null)
+            try
             {
-
-                var mainWindow = Application.Current.MainWindow as MainWindow;
-                if (mainWindow != null)
+                // Используем локальный контекст с using для правильного освобождения
+                using (var context = new products_shopEntities())
                 {
-                    mainWindow.UpdateAuthStatus();
+                    user = context.Users
+                        .AsNoTracking() // Используем AsNoTracking для чтения
+                        .FirstOrDefault(p => p.Username == login && p.PasswordHash == hashPassword);
                 }
 
-                Application.Current.Properties["CurrentUser"] = user;
-                NavigationService.Navigate(new ShopView());
+                if (user != null)
+                {
+                    // Важно: сохраняем только ID пользователя, а не весь объект
+                    Application.Current.Properties["CurrentUserId"] = user.Id;
+                    Application.Current.Properties["CurrentUserName"] = user.Username;
+
+                    // Загружаем полный объект пользователя, если нужен
+                    using (var context = new products_shopEntities())
+                    {
+                        var fullUser = context.Users.Find(user.Id);
+                        Application.Current.Properties["CurrentUser"] = fullUser;
+                    }
+
+                    // Обновляем главное окно
+                    var mainWindow = Application.Current.MainWindow as MainWindow;
+                    if (mainWindow != null)
+                    {
+                        mainWindow.UpdateAuthStatus();
+                        mainWindow.MainFrame.Navigate(new ShopView());
+                    }
+                }
+                else
+                {
+                    MessageBox.Show("Вы ввели неверно логин или пароль!");
+                }
             }
-            else
+            catch (Exception ex)
             {
-                MessageBox.Show("Вы ввели неверно логин или пароль!");
+                MessageBox.Show($"Ошибка авторизации: {ex.Message}", "Ошибка",
+                    MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
         private void btnRegistration_Click(object sender, RoutedEventArgs e)
         {
-            NavigationService.Navigate(new Registration());
+            var mainWindow = Application.Current.MainWindow as MainWindow;
+            if (mainWindow != null)
+            {
+                mainWindow.MainFrame.Navigate(new Registration());
+            }
         }
     }
 }

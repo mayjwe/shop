@@ -6,7 +6,7 @@
         xmlns:local="clr-namespace:shop"
         mc:Ignorable="d"
         Title="Магазин товаров" 
-        Height="450" Width="800"
+        Height="650" Width="1100"
         WindowStartupLocation="CenterScreen">
 
     <Grid>
@@ -28,10 +28,6 @@
                 <Button Name="btnOrders" Content="Заказы" Click="BtnOrders_Click"/>
             </StackPanel>
 
-            <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center">
-                <!-- Центр пустой -->
-            </StackPanel>
-
             <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="10,0">
                 <StackPanel Name="UnauthorizedPanel" Orientation="Horizontal">
                     <Button Name="btnLogin" Content="Войти" Click="BtnLogin_Click"/>
@@ -42,8 +38,13 @@
                     <TextBlock Name="tbUserName" Text="Пользователь" Foreground="White" VerticalAlignment="Center" Margin="0,0,10,0"/>
                     <Button Name="btnLogout" Content="Выйти" Click="BtnLogout_Click"/>
                 </StackPanel>
+
+                <StackPanel Name="BackPanel" Orientation="Horizontal" Visibility="Collapsed">
+                    <Button Name="btnBack" Content="Назад" Click="BtnBack_Click" Margin="10,0"/>
+                </StackPanel>
             </StackPanel>
         </Grid>
-        <Frame Grid.Row="1" Name="MainFrame" NavigationUIVisibility="Hidden"/>
+
+        <Frame Grid.Row="1" Name="MainFrame" NavigationUIVisibility="Hidden" Navigated="MainFrame_Navigated"/>
     </Grid>
 </Window>

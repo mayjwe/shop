@@ -44,24 +44,24 @@
 
             <ListView.ItemTemplate>
                 <DataTemplate>
-                    <Border Width="200" Height="320" Margin="10" Background="White" BorderBrush="#E0E0E0" BorderThickness="1">
+                    <Border Width="300" Height="400" Margin="10" Background="White" BorderBrush="#E0E0E0" BorderThickness="1">
                         <Grid>
                             <Grid.RowDefinitions>
-                                <RowDefinition Height="150"/>
+                                <RowDefinition Height="180"/>
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="*"/>
                                 <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
 
                             <Border Grid.Row="0" Background="#F5F5F5">
-                                <Image Source="{Binding ImagePath, TargetNullValue='/Images/no-image.png'}" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" MaxHeight="140" MaxWidth="180"/>
+                                <Image Source="{Binding ImgPath}" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" MaxHeight="160" MaxWidth="220"/>
                             </Border>
 
-                            <TextBlock Grid.Row="1" Text="{Binding Name}" FontSize="16" FontWeight="SemiBold" Margin="10,10,10,5" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="50"/>
+                            <TextBlock Grid.Row="1" Text="{Binding Name}" FontSize="17" FontWeight="SemiBold" Margin="15,15,15,5" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="60"/>
 
-                            <TextBlock Grid.Row="2" Text="{Binding Categories.Name}" FontSize="12" Foreground="#666" Margin="10,0,10,10" TextWrapping="Wrap"/>
+                            <TextBlock Grid.Row="2" Text="{Binding Categories.Name}" FontSize="13" Foreground="#666" Margin="15,0,15,10" TextWrapping="Wrap"/>
 
-                            <Border Grid.Row="3" Background="#F8F8F8" Padding="10">
+                            <Border Grid.Row="3" Background="#F8F8F8" Padding="15">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
@@ -69,11 +69,10 @@
                                     </Grid.ColumnDefinitions>
 
                                     <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                                        <TextBlock Text="{Binding Price, StringFormat='{}{0:C}'}" FontSize="18" FontWeight="Bold" Foreground="#EE82EE"/>
-                                        <TextBlock Text="за шт." FontSize="10" Foreground="#666"/>
+                                        <TextBlock Text="{Binding Price, StringFormat='{}{0}₽'}" FontSize="20" FontWeight="Bold" Foreground="#EE82EE"/>
                                     </StackPanel>
 
-                                    <Button Grid.Column="1" x:Name="btnAddToCart" Content="В корзину" Padding="15,5" Background="#EE82EE" Foreground="White" BorderThickness="0" Tag="{Binding ProductID}" Click="BtnAddToCart_Click"/>
+                                    <Button Grid.Column="1" x:Name="btnAddToCart" Content="Добавить в корзину" Padding="12,6" FontSize="13" Width="Auto" MinWidth="140" Height="38" Background="#EE82EE" Foreground="White" BorderThickness="0" Cursor="Hand" Tag="{Binding Id}" Click="BtnAddToCart_Click"/>
                                 </Grid>
                             </Border>
                         </Grid>

@@ -64,6 +64,9 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </ApplicationDefinition>
+    <Compile Include="OrderDetailsWindow.xaml.cs">
+      <DependentUpon>OrderDetailsWindow.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Pages\CartView.xaml.cs">
       <DependentUpon>CartView.xaml</DependentUpon>
     </Compile>
@@ -89,6 +92,10 @@
       <DependentUpon>MainWindow.xaml</DependentUpon>
       <SubType>Code</SubType>
     </Compile>
+    <Page Include="OrderDetailsWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Include="Pages\Autho.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
@@ -197,12 +204,30 @@
       <DependentUpon>Model1.edmx</DependentUpon>
       <LastGenOutput>Model1.cs</LastGenOutput>
     </Content>
+    <Resource Include="Resources\ball.png" />
+    <Resource Include="Resources\book1.png" />
+    <Resource Include="Resources\book2.png" />
+    <Resource Include="Resources\coffee.png" />
+    <Resource Include="Resources\cream.png" />
+    <Resource Include="Resources\doll.png" />
+    <Resource Include="Resources\dumbbells.png" />
+    <Resource Include="Resources\headphones.png" />
+    <Resource Include="Resources\iphone.png" />
+    <Resource Include="Resources\jacket.png" />
+    <Resource Include="Resources\jeans.png" />
+    <Resource Include="Resources\kettle.png" />
+    <Resource Include="Resources\laptop.png" />
+    <Resource Include="Resources\lego.png" />
+    <Resource Include="Resources\mats.png" />
+    <Resource Include="Resources\samsung.png" />
+    <Resource Include="Resources\shoes.png" />
+    <Resource Include="Resources\tablet.png" />
+    <Resource Include="Resources\tshirt.png" />
+    <Resource Include="Resources\vacuum.png" />
   </ItemGroup>
   <ItemGroup>
     <Service Include="{508349B6-6B84-4DF5-91F0-309BEEBAD82D}" />
   </ItemGroup>
-  <ItemGroup>
-    <Folder Include="Resources\" />
-  </ItemGroup>
+  <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
